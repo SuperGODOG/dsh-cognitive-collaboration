@@ -1,0 +1,20 @@
+# OS & Editor junk
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+.vscode/
+.idea/
+
+# Python / Node local artifacts (for future V1/V2)
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+node_modules/
+dist/
+.pytest_cache/
+
+# Local scratch / temporary test workspaces
+.workspace/
+*.log

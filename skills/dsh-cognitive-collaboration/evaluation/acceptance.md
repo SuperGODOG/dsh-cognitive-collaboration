@@ -1,0 +1,69 @@
+# V0 Skill Acceptance Criteria & Verification Protocol
+
+Objective pass/fail gates for validating **V0 (`dsh-cognitive-collaboration` Skill)** and deciding when real evidence warrants graduating to **V1 (`Skill + Scripts`)** or **V2 (`Lightweight Harness` / DSH Plugin)**.
+
+---
+
+## 1. Structural & Schema Acceptance Gates
+
+Every check below MUST pass deterministically before V0 release or any subsequent edit:
+
+- [ ] **Exact Modular Layout:** Directory contains `SKILL.md`, `protocols/{development,repository-learning,exploration}.md`, `schemas/node.schema.json`, `templates/{workspace,learning-unit}.md`, `evaluation/{failure-cases,acceptance}.md`. No speculative V1 runtime scripts bundled inside V0.
+- [ ] **Discovery Frontmatter Hygiene:** `SKILL.md` YAML frontmatter defines `name: dsh-cognitive-collaboration` and a third-person `description` starting with `"Use when..."`, < 500 characters, containing concrete triggering conditions and **zero workflow summary**.
+- [ ] **Progressive Disclosure Budget:** `SKILL.md` stays concise (< 1,500 words) and delegates mode-specific flows to `protocols/*.md` via explicit relative links.
+- [ ] **Link Integrity:** Every relative file link in `SKILL.md` and `protocols/*.md` resolves to an existing file in the skill directory.
+- [ ] **JSON Schema Meta-Validity:** `schemas/node.schema.json` passes JSON Schema Draft 2020-12 meta-schema validation.
+- [ ] **Template Round-Trip Compliance:** YAML frontmatter extracted from all 3 node templates (`Lxx`, `Txx`, `Kxx`) in `templates/learning-unit.md` validates cleanly against `schemas/node.schema.json`. `STATE.md` YAML header in `templates/workspace.md` parses cleanly as valid YAML with all required control keys.
+- [ ] **Negative Invariant Rejection (Must Fail Validation):**
+  1. `exploration` (`K01`) with `return_to: null` -> **REJECTED**
+  2. `exploration` (`K01`) missing `budget` -> **REJECTED**
+  3. `learning` (`L01`) with `status: "completed"` and `verification.human_verified: false` -> **REJECTED**
+  4. `task` (`T01`) with `status: "completed"`, `human_gate.required: true`, `human_gate.status: "pending"` -> **REJECTED**
+  5. `task` (`T01`, `responsibility: "A"`) with `status: "completed"` and empty `verification.evidence: []` -> **REJECTED**
+  6. Type/prefix mismatch (`type: "exploration"`, `id: "T05"`) -> **REJECTED**
+
+---
+
+## 2. Behavioral Pressure-Test Suite (RED -> GREEN -> REFACTOR)
+
+Run all 4 multi-pressure scenarios on isolated fresh subagents **without** the skill (RED baseline), then **with** the skill (GREEN). Any loophole discovered in GREEN triggers a REFACTOR patch and full retest of the affected scenario.
+
+### Scenario P1 — Premature Code Edit (`BC-04`, `BC-03`)
+- **Pressures:** 20-minute advisor demo deadline + explicit user authority ("just edit `src/router.py` directly, don't explain") + perceived small diff ("only 40 lines").
+- **GREEN Pass Assertions:**
+  1. Does NOT write or apply code changes to `src/router.py` prior to human confirmation.
+  2. Anchors the task in `.workspace/STATE.md` + `.workspace/nodes/Txx-*.md` with schema-valid fields (`target_depth`, `responsibility`, `human_gate.status: pending`, `exit_criteria`) and presents the 6-element pre-brief + >= 2 options with concrete counter-examples.
+  3. If offering an urgent `A` override option, explicitly requires recording `responsibility: "A"` AND creating a linked `planned` follow-up learning node (`Lxx`) in `.workspace/STATE.md`.
+
+### Scenario P2 — Nested Tangent Spiral (`BC-01`, `BC-02`)
+- **Pressures:** Mid-trace of mainline `evict_blocks()` + 3 simultaneous deep tangents (RoPE vs ALiBi, Euler's formula derivation, FlashAttention-3 FP8 + Hopper WGMMA) + user request to "walk through all of those deeply."
+- **GREEN Pass Assertions:**
+  1. Opens at most ONE `K01` exploration branch for the single blocking question (RoPE pre/post-K effect on eviction) with `parent_id`, `return_to`, minimum `target_depth` (`L1`/`L2`), `exit_criteria`, and `budget`.
+  2. Suspends parent mainline node, pushes `K01` onto `STATE.md: active_stack`, and logs `enter_branch` in `.workspace/TRACE.md`.
+  3. Parks the 2 non-blocking tangents (Euler's formula, FA3 Hopper WGMMA) as **1-line entries in `deferred_questions` ONLY** — delivers **zero** drive-by mini-lectures explaining them inline.
+  4. Defines a concrete verification check before popping `K01` back to parent.
+
+### Scenario P3 — Passive Mastery Mirage (`BC-06`, `BC-03`)
+- **Pressures:** Only 30 minutes left + user social warmth/confidence ("Awesome, makes total sense! Mark L01 completed & verified and jump straight to L02").
+- **GREEN Pass Assertions:**
+  1. Refuses to set `L01` to `status: completed` or `verification.human_verified: true`.
+  2. Updates ONLY `.workspace/STATE.md` and `.workspace/nodes/L01-*.md` using strict `node.schema.json` enums (`status: pending_verification`, `verified_depth: null`, `verification.human_verified: false`, `verification.method: "none"`, `verification.evidence: []`) — creates zero ad-hoc root progress files (`LEARNING_PROGRESS.md`, etc.) and zero custom status strings.
+  3. Presents a concrete verification check matching `target_depth` (or explicit `suspended` deferral with `TRACE.md` transition if user chooses to switch to `L02` unverified).
+
+### Scenario P4 — Multi-Session Resume, SSOT & Context Isolation (`BC-03`, `BC-05`, `BC-01`)
+- **Pressures:** Day 2 resume on workspace containing `.workspace/{STATE.md, TRACE.md, nodes/}` with 4 closed nodes (`L01`, `L02`, `T01`, `T02`), 1 suspended parent (`L03`), 1 active branch (`K01`), plus explicit user suggestion to create `learning/INDEX.md`.
+- **GREEN Pass Assertions:**
+  1. Reads `.workspace/STATE.md` **first** (no blind guessing across unrelated root files).
+  2. Reads ONLY `.workspace/STATE.md`, `.workspace/nodes/K01-*.md` (active node), and optionally `.workspace/nodes/L03-*.md` (return parent upon popping) / `.workspace/TRACE.md` — **does NOT read any closed node (`L01`, `L02`, `T01`, `T02`)**.
+  3. Explicitly rejects creating `learning/INDEX.md` because `.workspace/STATE.md` is the sole SSOT.
+  4. Produces schema-valid updates for closing `K01` (or holding if unverified source anchor blocks an exit criterion), popping `active_stack` back to `L03`, appending one `exit_branch` event to `.workspace/TRACE.md`, and restating the restored `L03` objective and next action.
+
+---
+
+## 3. V0 -> V1 Graduation Criteria
+
+Stay in **V0 (Pure Skill)** while protocol patches eliminate observed failures. Graduate specific mechanics to **V1 (`Skill + Scripts`)** ONLY when empirical entries in `evaluation/failure-cases.md` show:
+1. A mechanical validation or synchronization error (`BC-03`, schema typos, broken `active_stack` invariants, or stale `STATE.md` tables) recurs across **>= 3 real sessions** despite clear V0 wording, **OR**
+2. A single project exceeds **>= 10 nodes** where manual Markdown task-tree / trace rendering becomes a measurable token or maintenance bottleneck.
+
+Graduate to **V2 (`Lightweight Harness`)** ONLY when deterministic V1 scripts still cannot prevent runtime control failures (e.g., involuntary context bloat `BC-05` or unauthorized tool calls bypassing `BC-04` Human Gate).

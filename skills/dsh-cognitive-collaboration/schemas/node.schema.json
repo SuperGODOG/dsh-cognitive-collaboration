@@ -1,0 +1,362 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/SuperGODOG/dsh-cognitive-collaboration/main/skills/dsh-cognitive-collaboration/schemas/node.schema.json",
+  "title": "CognitiveCollaborationNode",
+  "description": "Unified node contract for .workspace/nodes/<id>-<slug>.md YAML frontmatter (V0) and future V1/V2 Harness state engines.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "id",
+    "title",
+    "type",
+    "mode",
+    "status",
+    "parent_id",
+    "return_to",
+    "target_depth",
+    "verified_depth",
+    "responsibility",
+    "human_gate",
+    "exit_criteria",
+    "verification",
+    "created_at",
+    "updated_at"
+  ],
+  "properties": {
+    "schema_version": {
+      "type": "string",
+      "const": "1.0",
+      "description": "Schema version for forward migration to V1/V2."
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^(T|L|K)[0-9]{2,3}$",
+      "description": "Unique node identifier: Txx (development task), Lxx (learning unit), Kxx (knowledge exploration branch)."
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160,
+      "description": "Short semantic node title."
+    },
+    "type": {
+      "type": "string",
+      "enum": ["task", "learning", "exploration"],
+      "description": "Structural node kind."
+    },
+    "mode": {
+      "type": "string",
+      "enum": ["development", "repository-learning", "exploration"],
+      "description": "Active collaboration protocol governing this node."
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "planned",
+        "active",
+        "suspended",
+        "blocked",
+        "pending_verification",
+        "completed",
+        "archived",
+        "abandoned"
+      ],
+      "description": "Lifecycle state. Only one node may be active per workspace."
+    },
+    "parent_id": {
+      "type": ["string", "null"],
+      "pattern": "^(T|L|K)[0-9]{2,3}$",
+      "description": "Parent node ID in the task/knowledge tree, or null for root-level nodes."
+    },
+    "return_to": {
+      "type": ["string", "null"],
+      "pattern": "^(T|L|K)[0-9]{2,3}$",
+      "description": "Node ID to restore to active when popping this node off active_stack (required non-null for exploration nodes)."
+    },
+    "children_ids": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^(T|L|K)[0-9]{2,3}$"
+      },
+      "uniqueItems": true,
+      "description": "Child task, learning, or exploration node IDs."
+    },
+    "depends_on": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^(T|L|K)[0-9]{2,3}$"
+      },
+      "uniqueItems": true,
+      "description": "Prerequisite node IDs that must complete before this node executes."
+    },
+    "target_depth": {
+      "type": "string",
+      "enum": ["L0", "L1", "L2", "L3", "L4"],
+      "description": "Planned cognitive depth (L0 Identify, L1 Use, L2 Mechanism, L3 Design/Implement, L4 Research/Optimize)."
+    },
+    "verified_depth": {
+      "type": ["string", "null"],
+      "enum": [null, "L0", "L1", "L2", "L3", "L4"],
+      "description": "Actual cognitive depth backed by observable verification evidence; null until verified."
+    },
+    "responsibility": {
+      "type": "string",
+      "enum": ["H", "H+A", "A+R", "A"],
+      "description": "Human-AI responsibility boundary (H human-owned, H+A human-designed/AI-implemented, A+R AI-implemented/human-reviewed, A AI-delegated)."
+    },
+    "human_gate": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["required", "status", "reviewed_at", "notes"],
+      "properties": {
+        "required": {
+          "type": "boolean",
+          "description": "Whether explicit human sign-off is required before code mutation or completion (BC-04)."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["not_required", "pending", "approved", "rejected"]
+        },
+        "reviewed_at": {
+          "type": ["string", "null"],
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}(T.+)?$"
+        },
+        "notes": {
+          "type": ["string", "null"]
+        }
+      }
+    },
+    "exit_criteria": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "description": "Observable conditions required to close this node or exit an exploration branch."
+    },
+    "verification": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["human_verified", "method", "evidence", "verified_at"],
+      "properties": {
+        "human_verified": {
+          "type": "boolean",
+          "description": "True only after the human demonstrates understanding or reviews verifiable output (BC-06)."
+        },
+        "method": {
+          "type": "string",
+          "enum": ["none", "explain", "predict", "modify", "debug", "implement", "transfer"],
+          "description": "Concrete verification method used."
+        },
+        "evidence": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "description": "Observable proof pointers (e.g., prediction discrepancy check, passing test output, lab path, review diff)."
+        },
+        "verified_at": {
+          "type": ["string", "null"],
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}(T.+)?$"
+        }
+      }
+    },
+    "budget": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["max_turns", "max_sub_branches"],
+      "properties": {
+        "max_turns": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Maximum interaction turns before forcing a stopping checkpoint (BC-02)."
+        },
+        "max_sub_branches": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Maximum allowed nested exploration hops from this node."
+        }
+      }
+    },
+    "source_anchors": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "upstream_commit": {
+          "type": ["string", "null"]
+        },
+        "entry_points": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "files_and_symbols": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "docs": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 }
+        }
+      }
+    },
+    "provenance": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "upstream_existing": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "human_contributions": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "ai_contributions": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "evidence_refs": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 }
+        }
+      }
+    },
+    "artifacts": {
+      "type": "array",
+      "items": { "type": "string", "minLength": 1 },
+      "description": "Relative paths to code, labs, experiments, or exported docs produced for this node."
+    },
+    "deferred_questions": {
+      "type": "array",
+      "items": { "type": "string", "minLength": 1 },
+      "description": "Tangential questions explicitly parked to avoid diverging from exit_criteria (BC-02)."
+    },
+    "reason": {
+      "type": "string",
+      "description": "Why this node or exploration branch was opened."
+    },
+    "outcome": {
+      "type": "string",
+      "description": "Distilled verified conclusion once completed or closed."
+    },
+    "created_at": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}(T.+)?$"
+    },
+    "updated_at": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}(T.+)?$"
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": { "type": { "const": "task" } },
+        "required": ["type"]
+      },
+      "then": {
+        "properties": {
+          "id": { "pattern": "^T[0-9]{2,3}$" }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": { "type": { "const": "learning" } },
+        "required": ["type"]
+      },
+      "then": {
+        "properties": {
+          "id": { "pattern": "^L[0-9]{2,3}$" }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": { "type": { "const": "exploration" } },
+        "required": ["type"]
+      },
+      "then": {
+        "required": ["budget"],
+        "properties": {
+          "id": { "pattern": "^K[0-9]{2,3}$" },
+          "parent_id": { "type": "string", "pattern": "^(T|L|K)[0-9]{2,3}$" },
+          "return_to": { "type": "string", "pattern": "^(T|L|K)[0-9]{2,3}$" }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": { "status": { "const": "completed" } },
+        "required": ["status"]
+      },
+      "then": {
+        "properties": {
+          "verification": {
+            "properties": {
+              "evidence": { "minItems": 1 }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "allOf": [
+          { "properties": { "status": { "const": "completed" } }, "required": ["status"] },
+          {
+            "properties": {
+              "human_gate": {
+                "properties": { "required": { "const": true } },
+                "required": ["required"]
+              }
+            },
+            "required": ["human_gate"]
+          }
+        ]
+      },
+      "then": {
+        "properties": {
+          "human_gate": {
+            "properties": {
+              "status": { "const": "approved" }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "allOf": [
+          { "properties": { "status": { "const": "completed" } }, "required": ["status"] },
+          {
+            "anyOf": [
+              { "properties": { "type": { "enum": ["learning", "exploration"] } }, "required": ["type"] },
+              { "properties": { "responsibility": { "enum": ["H", "H+A", "A+R"] } }, "required": ["responsibility"] }
+            ]
+          }
+        ]
+      },
+      "then": {
+        "properties": {
+          "verified_depth": {
+            "type": "string",
+            "enum": ["L0", "L1", "L2", "L3", "L4"]
+          },
+          "verification": {
+            "properties": {
+              "human_verified": { "const": true },
+              "method": { "not": { "const": "none" } },
+              "evidence": { "minItems": 1 }
+            }
+          }
+        }
+      }
+    }
+  ]
+}
