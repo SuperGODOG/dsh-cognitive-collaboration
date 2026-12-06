@@ -46,6 +46,20 @@ On repository-learning initialization, confirm which workspace layout fits the g
   - Only after capturing their initial model, deliver Section 4 (**Mechanism & Evidence**) anchored to verified `file:line` symbols (`Direct Observation`), explicitly separating observed code from `Inference` or `Model Knowledge`.
 - **Target Depth Calibration (`L0–L4`):** Do NOT default to `L4` for every module. Assign `L0`/`L1` to peripheral glue, `L2` to important supporting mechanisms, and `L3`/`L4` exclusively to core mechanisms aligned with the project goal.
 
+### 3.1 `L2+` Explanation Contract (`BC-07` & `BC-08`)
+
+While `L0`/`L1` may stay interface-level, every mechanism walkthrough at **`L2`, `L3`, or `L4`** MUST satisfy four structural requirements (avoiding both hidden leaps and textbook bloat):
+
+1. **`Assumed Baseline` Header (1–2 lines):** Explicitly list prerequisites assumed known vs. NOT assumed (e.g., *"Assumed: Python list/dict & class attributes. Not assumed: KV-cache paging or chunked prefill."*). Any advanced concept outside this unit's scope (e.g., preemption, IPC `__getstate__`) is deferred instead of dropped unexplained.
+2. **Enclosing Control Flow & Exact Field Mutations (No Symbol-Paraphrase Shortcuts):**
+   - Show the minimal enclosing caller skeleton (e.g., `generate()` batch-registering via `add_request()` BEFORE entering `while not is_finished(): step()`) before zooming into a helper function.
+   - Show the **exact mutated fields** (`self.token_ids = list(prompt)`, `self.num_prompt_tokens = len(prompt)`) instead of paraphrasing function names (*"creates a record with progress zero"*).
+   - Define every newly introduced symbol/term in 1 line before using it in a causal step.
+3. **`Why Not Naive?` Design Bridge:** Whenever justifying why a class, data structure, or abstraction exists, NEVER jump straight from requirement -> abstraction. Always state: **(a) Naive Alternative** (e.g., a bare `list[int]` per request) -> **(b) Concrete Breakage** (loses prompt/completion boundary after appending tokens; parallel lists drift when concurrent requests finish out of order) -> **(c) Mechanism Bridge** (how the class/abstraction fixes that exact breakage).
+4. **Concrete Value Trace + Explicit Referents (`BC-08`):**
+   - Trace **1 concrete input** (e.g., 2 short concrete requests) through the exact intermediate states (`Before -> Hidden Premise -> Operation [file:line] -> After / What Breaks`).
+   - **Zero Ambiguous Bare Pronouns (`BC-08`):** Across sentences or whenever >= 2 code objects/states are in scope, repeat the exact symbol name (`` `Sequence` ``, `` `Scheduler.waiting` ``, `` `seq.token_ids` ``) or pair demonstratives with the noun (`that Sequence`, `该 Sequence 对象`). Never write bare `it/they/this/that/here/former/latter` or `它/它们/这个/这份/这里/那个/此时/前者/后者` for code entities.
+
 ---
 
 ## 4. Depth-Matched Labs Ladder (`.workspace/labs/` — On Demand)

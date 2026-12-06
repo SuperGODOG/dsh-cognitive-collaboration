@@ -40,7 +40,7 @@ Execute these 6 steps in order on every session start or task transition:
 3. **Lock Local Collaboration Contract:**
    Before executing or editing code, ensure the active node file (`.workspace/nodes/<id>-<slug>.md`, following [templates/learning-unit.md](templates/learning-unit.md) and [schemas/node.schema.json](schemas/node.schema.json)) defines: `id` (`Txx`/`Lxx`/`Kxx`), `type`, `responsibility` (`H`/`H+A`/`A+R`/`A`), `target_depth` (`L0–L4`), `exit_criteria`, `human_gate`, and (for `Kxx`) `parent_id`, `return_to`, `budget`.
 4. **Execute Dual-Track Collaboration:**
-   Follow the active protocol. Keep reasoning, mental models, design choices, and reviews with the human; use AI for structured explanation, trade-off options with concrete counter-examples, source localization, scaffolding, and tests. Tag material claims with provenance (`Direct Observation`, `External Evidence`, `Model Knowledge`, `Inference`, `Assumption/Hypothesis`).
+   Follow the active protocol. Keep reasoning, mental models, design choices, and reviews with the human; use AI for structured explanation, trade-off options with concrete counter-examples, source localization, scaffolding, and tests. On `L2+` explanations, enforce **Anti-Leap (`BC-07`)** and **Explicit Referents (`BC-08`)** below. Tag material claims with provenance (`Direct Observation`, `External Evidence`, `Model Knowledge`, `Inference`, `Assumption/Hypothesis`).
 5. **Verify & Distill (`BC-06`):**
    Before closing any node, verify against `exit_criteria` and `target_depth` with observable proof (`explain`, `predict`, `modify`, `debug`, `implement`, or `transfer`). Persist distilled outcomes and `verification.evidence` in `.workspace/nodes/<id>-<slug>.md` (links, never raw chat dumps).
 6. **Update SSOT & Transition (`BC-01`, `BC-03`):**
@@ -79,11 +79,13 @@ Execute these 6 steps in order on every session start or task transition:
 
 ## Hard Gates & Anti-Rationalization
 
-**All four gates below are non-negotiable:**
+**All six gates below are non-negotiable:**
 1. **No Code Mutation Before Pre-Brief & Gate (`BC-04`):** Never edit source code on `H`, `H+A`, or `A+R` nodes before persisting the node contract and receiving explicit human approval (`human_gate.status: approved`).
 2. **No Unverified Mastery (`BC-06`):** Never set `status: completed` or `verification.human_verified: true` on `learning`, `exploration`, or `H/H+A/A+R` nodes based on passive agreement ("makes sense", "I get it"). Keep `status: pending_verification` with `verified_depth: null` until human verification evidence is recorded.
 3. **No Unbudgeted Branching or Drive-By Lectures (`BC-02`):** Never explore more than one `Kxx` branch at a time, never exceed `budget` without a stopping checkpoint, and never write inline mini-explanations for parked tangents — record a 1-line entry in `deferred_questions` only.
 4. **No Schema Improvisation (`BC-03`):** Never invent custom status strings (e.g., `"in_progress (unverified)"`) or ad-hoc root progress files; use only `schemas/node.schema.json` enums.
+5. **No Logical Leaps on `L2+` Explanations (`BC-07`):** On `L2`/`L3`/`L4` walkthroughs (`L0`/`L1` may stay interface-level), ALWAYS state `Assumed Baseline` (1–2 lines), show enclosing control flow + exact mutated fields (never just paraphrase function names or use undefined symbols), justify any class/abstraction via `Naive Alternative -> Concrete Breakage -> Mechanism Bridge`, and trace 1 concrete value step-by-step.
+6. **Explicit Entity Referents Over Bare Pronouns (`BC-08`):** Across sentences or whenever >= 2 entities/symbols are in scope, repeat the concrete entity or backticked symbol name (e.g., `` `Sequence` ``, `` `Scheduler.waiting` ``, `` `seq.token_ids` ``) or pair demonstratives with the noun (`that Sequence`, `该 Sequence 对象`). Never use bare ambiguous pronouns (`it/they/this/that/here/former/latter` or `它/它们/这个/这份/这里/那个/此时/前者/后者`) for code entities or states.
 
 ### Rationalization Table
 
@@ -94,6 +96,8 @@ Execute these 6 steps in order on every session start or task transition:
 | "User said 'makes sense, mark L01 done', so I'll mark it completed to save time." | Passive recognition is not mastery. Keep `status: pending_verification` and `verified_depth: null`; offer a fast check or explicit `suspended` deferral. |
 | "Let me also create `learning/INDEX.md` so the fork is easier to browse." | Two indices guarantee state drift (`BC-03`). `.workspace/STATE.md` IS the index. |
 | "Let me read all files under `.workspace/nodes/` to get full context." | Bulk-reading closed nodes bloats context (`BC-05`). Read `STATE.md` + `current_node_id` ONLY. |
+| "User asked to keep it concise, so I'll skip outer loop / naive-alternative bridge and assume prerequisites." | Hidden premises and symbol-paraphrasing create micro black boxes (`BC-07`). Stay concise by trimming tangents, NEVER by skipping `Assumed Baseline`, enclosing flow, or the naive-breakage bridge. |
+| "Repeating `Sequence` and `Scheduler` sounds repetitive; using 'it/this/它/这个' reads smoother." | Prose smoothness for the LLM becomes manual coreference overhead for a learner (`BC-08`). Repeat exact symbol names whenever >= 2 entities are in scope. |
 
 ### Red Flags — STOP Immediately
 
@@ -102,6 +106,8 @@ Execute these 6 steps in order on every session start or task transition:
 - Marking `human_verified: true` when `verification.evidence` is empty or cites only an AI summary.
 - Inventing a status outside `planned | active | suspended | blocked | pending_verification | completed | archived | abandoned`.
 - Probing `README.md`/`PROGRESS.md` before reading `.workspace/STATE.md`.
+- Explaining a class (`Why X?`) directly from a requirement without showing what breaks under a naive alternative (`BC-07`).
+- Writing `它`/`这个`/`此时`/`it`/`this` in an explanation sentence where >= 2 code objects or states could be the antecedent (`BC-08`).
 
 ---
 

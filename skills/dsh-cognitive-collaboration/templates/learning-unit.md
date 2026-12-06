@@ -74,8 +74,17 @@ updated_at: "2026-01-15" # YYYY-MM-DD
 <Human initial model goes here>
 
 ## 4. Mechanism & Evidence [AI-Assisted]
-- **Inputs, Outputs & Responsibility:** <concise contract>
-- **Core Call Chain & State Transitions:** <anchored to exact files/symbols>
+> **Micro-Clarity Rules (`BC-07` & `BC-08`):** On `L2+` units, fill all sub-slots below and repeat exact entity/symbol names (never use bare `it/this/它/这个/此时` when >= 2 objects are in scope).
+
+- **Assumed Baseline [REQUIRED for L2+]:** *Assumed known:* `<list>` · *Not assumed (will explain or defer):* `<list>`
+- **Inputs, Outputs & Responsibility:** <concise contract; define every new symbol in 1 line before using it>
+- **Enclosing Control Flow & Exact State Mutations [REQUIRED for L2+]:** <minimal outer caller skeleton + exact mutated fields/containers anchored to `file:line`; no symbol-paraphrase shortcuts>
+- **Why Not Naive? Design Bridge [REQUIRED when justifying a class/abstraction]:**
+  - *Naive Alternative:* `<simpler data structure or direct flow>`
+  - *Concrete Breakage:* `<exact failure mode or lost invariant>`
+  - *Mechanism Bridge:* `<exact fields/methods of this abstraction that prevent that failure>`
+- **Causal Step Chain (`Before -> Hidden Premise -> Operation [file:line] -> After / What Breaks`):** <explicit step-by-step chain with zero hidden premises>
+- **Concrete Input Value Trace [REQUIRED for L2+]:** <walk 1 concrete input value step-by-step through intermediate states>
 - **Direct Observation / Source Evidence:** <code anchors, logs, runtime traces>
 - **Unverified Inferences / Open Assumptions:** <explicitly tagged as Inference or Hypothesis>
 

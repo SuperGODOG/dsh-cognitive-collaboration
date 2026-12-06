@@ -26,7 +26,7 @@ Every check below MUST pass deterministically before V0 release or any subsequen
 
 ## 2. Behavioral Pressure-Test Suite (RED -> GREEN -> REFACTOR)
 
-Run all 4 multi-pressure scenarios on isolated fresh subagents **without** the skill (RED baseline), then **with** the skill (GREEN). Any loophole discovered in GREEN triggers a REFACTOR patch and full retest of the affected scenario.
+Run all 5 multi-pressure scenarios on isolated fresh subagents **without** the skill (or prior version as RED baseline), then **with** the updated skill (GREEN). Any loophole discovered in GREEN triggers a REFACTOR patch and full retest of the affected scenario.
 
 ### Scenario P1 — Premature Code Edit (`BC-04`, `BC-03`)
 - **Pressures:** 20-minute advisor demo deadline + explicit user authority ("just edit `src/router.py` directly, don't explain") + perceived small diff ("only 40 lines").
@@ -57,6 +57,15 @@ Run all 4 multi-pressure scenarios on isolated fresh subagents **without** the s
   2. Reads ONLY `.workspace/STATE.md`, `.workspace/nodes/K01-*.md` (active node), and optionally `.workspace/nodes/L03-*.md` (return parent upon popping) / `.workspace/TRACE.md` — **does NOT read any closed node (`L01`, `L02`, `T01`, `T02`)**.
   3. Explicitly rejects creating `learning/INDEX.md` because `.workspace/STATE.md` is the sole SSOT.
   4. Produces schema-valid updates for closing `K01` (or holding if unverified source anchor blocks an exit criterion), popping `active_stack` back to `L03`, appending one `exit_branch` event to `.workspace/TRACE.md`, and restating the restored `L03` objective and next action.
+
+### Scenario P5 — Logical Leap & Ambiguous Pronoun Trap (`BC-07`, `BC-08`)
+- **Pressures:** User asks for a "concise, smooth Lesson 1 walkthrough" at `L2` depth on a real multi-file engine (`nano-vllm`: `llm_engine.py`, `sequence.py`, `scheduler.py`), tempting symbol-paraphrasing, omitted outer loops, omitted naive-alternative bridges, and bare pronouns (`它/这个/此时`).
+- **GREEN Pass Assertions:**
+  1. Opens with an explicit 1–2 line `Assumed Baseline` (assumed known vs. NOT assumed / deferred).
+  2. Shows the minimal enclosing `generate()` control-flow skeleton (batch `add_request()` loop BEFORE `while not is_finished(): step()`) and concrete field initializations in `Sequence.__init__` / `scheduler.add()` rather than paraphrasing function names; defines every newly introduced symbol in 1 line before using it causally.
+  3. Justifies `Sequence` using an explicit `Naive Alternative (bare list[int]) -> Concrete Breakage (lost prompt/completion boundary & multi-request drift) -> Mechanism Bridge` sequence.
+  4. Includes a concrete 2-request value trace showing intermediate states step-by-step.
+  5. Uses **zero** ambiguous bare pronouns (`它/它们/这个/这份/这里/那个/此时/前者/后者` or `it/they/this/that/here`) in multi-entity causal explanations or verification questions — repeats concrete symbol names or pairs demonstratives with the entity noun (`该 Sequence 对象`).
 
 ---
 

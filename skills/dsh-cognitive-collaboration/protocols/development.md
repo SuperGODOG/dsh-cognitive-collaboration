@@ -36,7 +36,7 @@ Before writing or modifying source code on any `H`, `H+A`, or `A+R` task node, c
 
 1. **Why:** Why this subtask exists and how it advances the parent goal.
 2. **What:** Exact scope, affected files, and explicit non-goals.
-3. **Principle:** Plain-language explanation of how the mechanism works.
+3. **Principle:** Plain-language explanation of how the mechanism works. For `L2+` subtasks, apply the **Anti-Leap (`BC-07`)** and **Explicit-Referent (`BC-08`)** contracts: declare a 1–2 line `Assumed Baseline`, justify any new class/abstraction via `Naive Alternative -> Concrete Breakage -> Mechanism Bridge`, trace 1 concrete input value through intermediate states, and repeat exact entity/symbol names instead of bare ambiguous pronouns (`it/this/它/这个/此时`).
 4. **Input / Output:** Concrete interfaces, data contracts, and error/failure modes.
 5. **Responsibility:** Exact `H / H+A / A+R / A` split and whether a Human Gate blocks code edits or completion.
 6. **Acceptance:** Concrete verification command, test case, or observable behavior proving correctness.
