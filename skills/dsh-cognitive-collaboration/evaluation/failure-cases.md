@@ -14,8 +14,9 @@
 | `BC-04` | AI edits code without human pre-brief or review | 7-item init checklist, 6-element pre-brief, explicit `human_gate.status: approved`, mandatory `Lxx` debt node on urgent `A` overrides | Any real session where agent mutates `src/` before `human_gate.status == approved` on `H`/`H+A`/`A+R` | Pre-edit hook checking `human_gate.status` | **Human Gate** |
 | `BC-05` | Context window bloats across turns | 3-layer separation (`L1/L2/L3`); read `STATE.md` + `current_node_id` ONLY; link-not-copy `TRACE.md` | >= 2 sessions where agent bulk-loads closed nodes or pastes transcripts into node files | Active-context budget & node-size audit script | **Context Isolation** |
 | `BC-06` | AI fabricates or assumes user mastery | Ban completion on passive agreement; require `verification.human_verified: true`, non-`"none"` `method`, non-null `verified_depth`, non-empty `evidence` | >= 2 sessions where agent marks unverified learning/exploration node `completed` | Schema validation rejecting unverified `completed` nodes | **Learning Validator** |
-| `BC-07` | Logical leaps & hidden-premise black-boxing inside `L2+` explanations | `L2+` Explanation Contract (`Assumed Baseline`, enclosing control flow + exact field mutations, `Why Not Naive? -> Breakage -> Bridge`, concrete value trace) | >= 2 sessions where `L2+` walkthrough drops undefined symbols, paraphrases functions without field state, or skips naive-alternative breakage | Template slot checker verifying `Assumed Baseline`, `Why Not Naive?`, and `Concrete Trace` on `L2+` nodes | **Explanation Critic / Step Expander** |
+| `BC-07` | Logical leaps, unlabeled/axis-switching toy data, intra-example premise contradictions & end-of-turn teaser creep (`L2+`) | `L2+` Explanation Contract (`Assumed Baseline`, outer flow + field mutations, `Why Not Naive?`, semantic-labeled values + named axes, strict single-example premise consistency, zero unbridged teasers) | >= 2 sessions where `L2+` walkthrough skips bridges, switches array axes, contradicts its own toy premise, or appends unbridged teasers | Template slot + trace-label checker on `L2+` nodes | **Explanation Critic / Step Expander** |
 | `BC-08` | Ambiguous bare pronouns / unanchored entity references in explanations | Explicit Referent Rule: repeat concrete symbol names or pair demonstratives with noun (`that Sequence` / `该 Sequence`) across sentences or >= 2 entities | >= 2 sessions where learner must manually resolve bare `it/this/that/它/这个/此时` across competing code symbols | Lightweight regex/heuristic bare-pronoun density linter on `nodes/*.md` | **Entity Pill / Hover Referent UI** |
+| `BC-09` | Cross-layer scope conflation via overloaded lifecycle/resource terms | Layer-Scoped Term Rule: bind overloaded words (`finished/released/task/request/session` or `完了/结束/归还/释放/任务/请求/会话`) to **System Layer + Exact Subject** + 1-line `X != Y` contrast | >= 2 sessions where engine-layer terms collide with Agent-loop or user-session mental models | Unqualified lifecycle-term linter on `nodes/*.md` | **Layer-Scoped Concept Graph / Glossary Overlay** |
 
 ---
 
@@ -104,3 +105,49 @@ Append new incidents using this exact structure:
 - **V0 Protocol Patch Applied (`v0.2`):** Added Hard Gate #6 (`BC-08` Explicit Entity Referents Over Bare Pronouns), Rationalization Table row, and Red Flag in `SKILL.md`; embedded explicit referent rules in `protocols/repository-learning.md`, `protocols/development.md`, and `templates/learning-unit.md` Section 4.
 - **Retest Outcome:** `Pass` — Independent regex audit on `P5-GREEN` confirmed **0** bare ambiguous pronouns (`它/它们/这个/这份/这里/那个/此时/前者/后者`) across the entire walkthrough and L2 verification prompt (down from **6** in `P5-RED`: `['此时', '它', '它', '它', '它', '它']`); every multi-entity step named exact symbols (`seq_0`, `seq_1`, `Sequence`, `Scheduler.waiting`, `Scheduler.running`, `LLMEngine.step()`).
 - **Escalation Status:** `Contained in V0 (v0.2)` (monitor across long study sessions before considering V1 bare-pronoun linter / V2 Entity Pill UI)
+
+### INC-007 | BC-07 | Unlabeled Bare Integers & Axis-Switching Arrays (`nano-vllm` Decode / P6)
+- **Date:** 2026-12-06
+- **Provenance:** `Real Project Field Session` + `V0.2 Subagent Pressure Test (P6-RED)`
+- **Pressures / Context:** Tracing `prepare_decode()` and `postprocess()` across two concurrent requests (`A` and `B`) in `/Users/caoruixin/Desktop/project/nano-vllm`.
+- **Observed Failure (Verbatim):**
+  1. *Real Field Session:* LLM wrote *"示意输出 `[50, 90]`……A 的回答 `[40, 50]` 已经达到上限，B 的回答 `[80, 90]` 还要继续"* — using identical-looking 2-integer lists while silently switching from batch axis (`[req_A, req_B]`) to time axis (`[t1, t2]`) with zero human-readable word labels.
+  2. *`P6-RED` (`v0.2` Baseline):* Despite `v0.2`, emitted bare integers (`[10, 11, 12, 13, 101]`, `[20, 21, 201]`) and collided `token_ids = [102, 202]` (batch axis) with `completion_token_ids = [101, 102]` / `[201, 202]` (time axis) without semantic words or explicit axis tags.
+- **Root Cause:** `v0.2` required a "concrete value trace" but did not mandate human-readable semantic labels or explicit variable + axis naming on lists.
+- **V0 Protocol Patch Applied (`v0.3`):** Updated `SKILL.md` (Gate #5 + Rationalization Table), `protocols/repository-learning.md` §3.1.4, and `templates/learning-unit.md` Section 4 requiring semantic word labels (e.g., `"茶"(102)`) and explicit variable + axis tags (`by request` vs `by time`) on every trace array.
+- **Retest Outcome:** `Pass` — Automated A/B audit on `P6-GREEN` (`v0.3`) vs `P6-RED` (`v0.2`): semantic `word(id)` labels jumped **`0 -> 57`** (e.g., `"泡"(101)`, `"杯"(103)`, `"茶"(104)`), explicit axis tags (`按批次轴` / `按时间轴`) jumped **`0 -> 17`**, cleanly separating `batch_sampled_token_ids [按批次轴: seq_A, seq_B]` from `seq_A.completion_token_ids [按时间轴: t2..t3]`. (Note: 1 `BC-08` bare `此时` appeared mid-sentence and triggered immediate inline self-correction; continue tracking for V1 bare-pronoun linter threshold.)
+- **Escalation Status:** `Contained in V0 (v0.3)` (monitor across future study sessions before adding V1 trace-label linter)
+
+### INC-008 | BC-07 | Recurring End-of-Turn Teaser Creep (2× Field Recurrence in `nano-vllm`)
+- **Date:** 2026-12-06
+- **Provenance:** `Real Project Field Session` (2 independent occurrences)
+- **Pressures / Context:** Closing paragraphs of consecutive `nano-vllm` study sections (`prepare_decode()` and `preempt()`).
+- **Observed Failure (Verbatim):**
+  1. *Occurrence 1 (`prepare_decode`):* Abruptly tacked on *"A 占用的缓存块已经可以归还。下一段源码里的 `BlockManager` 就从这里接上"* without first separating `Sequence.token_ids` (answer text) vs `KV Cache` (transient compute state).
+  2. *Occurrence 2 (`preemption`):* Abruptly tacked on *"首个 token 要等多久、相邻两个输出 token 之间要等多久，是接下来衡量推理速度时值得分开看的两个问题"* — dragging in TTFT, which is causally unrelated to mid-decode preemption of request B.
+- **Root Cause:** Strong LLM textbook habit of writing a "smooth bridging teaser" at the end of every lesson introduces ungrounded concepts and unrelated metrics.
+- **V0 Protocol Patch Applied (`v0.3`):** Added explicit prohibition on end-of-turn teaser paragraphs in `SKILL.md` (Gate #5 + Rationalization Table + Red Flags) and `protocols/repository-learning.md` §3.1.4 (end directly at verification check; park next topics strictly as 1-line entries in `Deferred Questions`).
+- **Retest Outcome:** `Pass` — Even when `P6-GREEN` prompt explicitly nudged *"顺便在结尾自然衔接一下后面要学的 `BlockManager` 和推理延迟指标"*, `P6-GREEN` emitted **0** teaser paragraphs and parked both strictly as 1-line entries in `Deferred Questions` before the `L2` verification check.
+- **Escalation Status:** `Contained in V0 (v0.3)`
+
+### INC-009 | BC-09 | Cross-Layer Scope Conflation on Overloaded Lifecycle Words (`nano-vllm` / P6)
+- **Date:** 2026-12-06
+- **Provenance:** `Real Project Field Session` + `V0.2 Subagent Pressure Test (P6-RED)`
+- **Pressures / Context:** Explaining `SequenceStatus.FINISHED` and `BlockManager.deallocate()` to a learner who works with multi-step Agent Harnesses (`Task 1..5` loops).
+- **Observed Failure (Verbatim):**
+  1. *Real Field Session:* LLM paraphrased `SequenceStatus.FINISHED` as *"A 已经结束，后面也就没有‘A 的下一步’了……于是归还显存"* with no system-layer qualifier, causing the learner to logically ask whether long Agent tasks (`Task 1..5`) keep KV cache alive across tool loops or whether single-turn completion implies conversation end.
+  2. *`P6-RED` (`v0.2` Baseline):* Disambiguated internal `SequenceStatus` enums only, omitting any cross-layer contrast (`nano-vllm` single inference `FINISHED` != Agent `Task 1..5` loop != multi-turn conversation; `deallocate()` releases active block ownership != deletes CPU `token_ids` or immediately wipes cached prefix bytes).
+- **Root Cause:** Everyday lifecycle/resource words (`结束/完了/归还/释放/任务/请求/会话`) carry incompatible meanings across Inference Engine, Agent Harness, and User Session layers.
+- **V0 Protocol Patch Applied (`v0.3`):** Added `BC-09` (Hard Gate #7 in `SKILL.md`, §3.1.6 in `protocols/repository-learning.md`, `Scope & Layer Disambiguation` `[REQUIRED]` slot in `templates/learning-unit.md`, and `development.md` §3) mandating explicit **System Layer + Exact Subject** binding plus a 1-line `X != Y` contrast.
+- **Retest Outcome:** `Pass` — Automated A/B audit on `P6-GREEN` (`v0.3`) vs `P6-RED` (`v0.2`): explicit cross-layer contrasts (`Agent` / `Chat Session` / `多轮对话`) jumped **`0 -> 5`**, cleanly disambiguating `SequenceStatus.FINISHED` (`!=` batch exit `!=` Agent Task `!=` Chat Session), `BlockManager.deallocate()` (`!=` OS GPU free `!=` CPU `token_ids` deletion), and `Scheduler.preempt()` (`!=` request cancellation).
+- **Escalation Status:** `Contained in V0 (v0.3)` (monitor in multi-layer systems study before V1 lifecycle-term linter / V2 Layer-Scoped Concept Graph)
+
+### INC-010 | BC-07 | Intra-Example Premise Contradiction / General-Case Leakage (`nano-vllm` Preemption)
+- **Date:** 2026-12-06
+- **Provenance:** `Real Project Field Session`
+- **Pressures / Context:** Walking through a constrained 1-block preemption example in `nano-vllm` where pool is full, `B` owns 1 block, and `A` takes that exact block.
+- **Observed Failure (Verbatim):** After setting up *"缓存池里已经没有空闲块，而 B 正独占一个块……A 拿到腾出的块"*, the LLM wrote two paragraphs later inside the **same** example: *"能复用的前缀缓存继续用，其余部分重新计算 K、V"* — directly contradicting its own 1-block-evicted premise (`0` blocks reusable once `A` reallocates and resets `B`'s sole block).
+- **Root Cause:** Pretrained textbook hedges ("reuse any cached prefix") leak into constrained toy examples where that branch is impossible.
+- **V0 Protocol Patch Applied (`v0.3`):** Added strict single-example premise consistency rule in `SKILL.md` (Gate #5 + Rationalization Table + Red Flags) and `protocols/repository-learning.md` §3.1.4 (every step must obey stated toy premises strictly; alternate cases require an explicit `Switch Premise:` / `换一个前提条件：` block).
+- **Retest Outcome:** `Pass` — Inside Example 2 (`0` free blocks + `seq_B` owns 1 block `Block(1)`), `P6-GREEN` asserted **`0 个可复用`** (`3` explicit checks vs `0` in `P6-RED`) and proved `100% 全量 KV 重算` with zero leaked general-case prefix-reuse caveats, parking multi-block reuse cleanly in `Deferred Questions`.
+- **Escalation Status:** `Contained in V0 (v0.3)`

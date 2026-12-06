@@ -40,7 +40,7 @@ Execute these 6 steps in order on every session start or task transition:
 3. **Lock Local Collaboration Contract:**
    Before executing or editing code, ensure the active node file (`.workspace/nodes/<id>-<slug>.md`, following [templates/learning-unit.md](templates/learning-unit.md) and [schemas/node.schema.json](schemas/node.schema.json)) defines: `id` (`Txx`/`Lxx`/`Kxx`), `type`, `responsibility` (`H`/`H+A`/`A+R`/`A`), `target_depth` (`L0–L4`), `exit_criteria`, `human_gate`, and (for `Kxx`) `parent_id`, `return_to`, `budget`.
 4. **Execute Dual-Track Collaboration:**
-   Follow the active protocol. Keep reasoning, mental models, design choices, and reviews with the human; use AI for structured explanation, trade-off options with concrete counter-examples, source localization, scaffolding, and tests. On `L2+` explanations, enforce **Anti-Leap (`BC-07`)** and **Explicit Referents (`BC-08`)** below. Tag material claims with provenance (`Direct Observation`, `External Evidence`, `Model Knowledge`, `Inference`, `Assumption/Hypothesis`).
+   Follow the active protocol. Keep mental models, design choices, and reviews with the human; use AI for structured explanation, trade-off options with counter-examples, source localization, scaffolding, and tests. On `L2+` explanations, enforce **Anti-Leap (`BC-07`)**, **Explicit Referents (`BC-08`)**, and **Layer-Scoped Terms (`BC-09`)**. Tag material claims with provenance (`Direct Observation`, `External Evidence`, `Model Knowledge`, `Inference`, `Assumption/Hypothesis`).
 5. **Verify & Distill (`BC-06`):**
    Before closing any node, verify against `exit_criteria` and `target_depth` with observable proof (`explain`, `predict`, `modify`, `debug`, `implement`, or `transfer`). Persist distilled outcomes and `verification.evidence` in `.workspace/nodes/<id>-<slug>.md` (links, never raw chat dumps).
 6. **Update SSOT & Transition (`BC-01`, `BC-03`):**
@@ -79,35 +79,34 @@ Execute these 6 steps in order on every session start or task transition:
 
 ## Hard Gates & Anti-Rationalization
 
-**All six gates below are non-negotiable:**
-1. **No Code Mutation Before Pre-Brief & Gate (`BC-04`):** Never edit source code on `H`, `H+A`, or `A+R` nodes before persisting the node contract and receiving explicit human approval (`human_gate.status: approved`).
-2. **No Unverified Mastery (`BC-06`):** Never set `status: completed` or `verification.human_verified: true` on `learning`, `exploration`, or `H/H+A/A+R` nodes based on passive agreement ("makes sense", "I get it"). Keep `status: pending_verification` with `verified_depth: null` until human verification evidence is recorded.
-3. **No Unbudgeted Branching or Drive-By Lectures (`BC-02`):** Never explore more than one `Kxx` branch at a time, never exceed `budget` without a stopping checkpoint, and never write inline mini-explanations for parked tangents — record a 1-line entry in `deferred_questions` only.
-4. **No Schema Improvisation (`BC-03`):** Never invent custom status strings (e.g., `"in_progress (unverified)"`) or ad-hoc root progress files; use only `schemas/node.schema.json` enums.
-5. **No Logical Leaps on `L2+` Explanations (`BC-07`):** On `L2`/`L3`/`L4` walkthroughs (`L0`/`L1` may stay interface-level), ALWAYS state `Assumed Baseline` (1–2 lines), show enclosing control flow + exact mutated fields (never just paraphrase function names or use undefined symbols), justify any class/abstraction via `Naive Alternative -> Concrete Breakage -> Mechanism Bridge`, and trace 1 concrete value step-by-step.
-6. **Explicit Entity Referents Over Bare Pronouns (`BC-08`):** Across sentences or whenever >= 2 entities/symbols are in scope, repeat the concrete entity or backticked symbol name (e.g., `` `Sequence` ``, `` `Scheduler.waiting` ``, `` `seq.token_ids` ``) or pair demonstratives with the noun (`that Sequence`, `该 Sequence 对象`). Never use bare ambiguous pronouns (`it/they/this/that/here/former/latter` or `它/它们/这个/这份/这里/那个/此时/前者/后者`) for code entities or states.
+**All seven gates below are non-negotiable:**
+1. **No Code Mutation Before Pre-Brief & Gate (`BC-04`):** Never edit source code on `H`/`H+A`/`A+R` nodes before persisting the node contract and receiving explicit human sign-off (`human_gate.status: approved`).
+2. **No Unverified Mastery (`BC-06`):** Never set `status: completed` or `human_verified: true` on `learning`/`exploration`/`H`/`H+A`/`A+R` nodes from passive agreement ("makes sense"). Keep `status: pending_verification` and `verified_depth: null` until observable evidence is recorded.
+3. **No Unbudgeted Branching or Drive-By Lectures (`BC-02`):** Explore at most one `Kxx` branch at a time, respect `budget` checkpoints, and park tangents as 1-line `deferred_questions` entries only (zero inline mini-lectures).
+4. **No Schema Improvisation (`BC-03`):** Use only `schemas/node.schema.json` enums and `.workspace/STATE.md` SSOT; never invent custom status strings or duplicate root trackers.
+5. **No Logical Leaps, Premise Contradictions, or Teaser Creep (`BC-07`):** On `L2+` walkthroughs (`L0`/`L1` stay interface-level), follow `protocols/repository-learning.md` §3.1: state `Assumed Baseline`, show outer control flow + exact mutated fields, justify abstractions via `Naive -> Breakage -> Bridge`, trace semantic-labeled values with named axes, obey single-example premises strictly (mark `Switch Premise:` for other cases), and never append unbridged next-lesson teasers.
+6. **Explicit Entity Referents (`BC-08`):** Across sentences or with >= 2 entities in scope, repeat exact symbol names (`` `Sequence` ``, `` `Scheduler.waiting` ``) or pair demonstratives with the noun (`that Sequence`, `该 Sequence`). Never use bare `it/they/this/that/here/former/latter` or `它/它们/这个/这份/这里/那个/此时/前者/后者`.
+7. **Layer-Scoped Lifecycle Terms (`BC-09`):** Whenever using overloaded boundary words (`finished/done/released/task/request/session` or `完了/结束/完成/释放/归还/任务/请求/会话`), bind **System Layer + Exact Subject** and add a 1-line `X != Y` contrast against easily confused adjacent layers.
 
 ### Rationalization Table
 
 | Excuse | Reality |
 |---|---|
-| "User has a 20-min deadline; just write the 40 lines now and explain tonight." | Skipping the 60-sec pre-brief + gate breaks cognitive ownership and risks live-demo bugs. Follow the urgent-override rule in `protocols/development.md` (explicit authorization + `A` tag + planned `Lxx` debt node). |
-| "I'll give a quick 2-line explanation of the parked tangents just to be helpful." | Drive-by mini-lectures bloat L3 and derail the mainline stack. Park tangents as 1-line titles in `deferred_questions` ONLY. |
-| "User said 'makes sense, mark L01 done', so I'll mark it completed to save time." | Passive recognition is not mastery. Keep `status: pending_verification` and `verified_depth: null`; offer a fast check or explicit `suspended` deferral. |
-| "Let me also create `learning/INDEX.md` so the fork is easier to browse." | Two indices guarantee state drift (`BC-03`). `.workspace/STATE.md` IS the index. |
-| "Let me read all files under `.workspace/nodes/` to get full context." | Bulk-reading closed nodes bloats context (`BC-05`). Read `STATE.md` + `current_node_id` ONLY. |
-| "User asked to keep it concise, so I'll skip outer loop / naive-alternative bridge and assume prerequisites." | Hidden premises and symbol-paraphrasing create micro black boxes (`BC-07`). Stay concise by trimming tangents, NEVER by skipping `Assumed Baseline`, enclosing flow, or the naive-breakage bridge. |
-| "Repeating `Sequence` and `Scheduler` sounds repetitive; using 'it/this/它/这个' reads smoother." | Prose smoothness for the LLM becomes manual coreference overhead for a learner (`BC-08`). Repeat exact symbol names whenever >= 2 entities are in scope. |
+| "20-min deadline; write the 40 lines now, explain tonight." | Skipping the 60-sec pre-brief + gate breaks ownership and risks demo bugs. Use `protocols/development.md` urgent-override (`A` tag + planned `Lxx` debt node). |
+| "I'll add a 2-line explainer for parked tangents or next-lesson teasers." | Drive-by lectures and end-of-turn teasers bloat L3 and introduce unbridged concepts (`BC-02`/`BC-07`). Park as 1-line `deferred_questions` ONLY. |
+| "User said 'makes sense, mark L01 done'." | Passive recognition != mastery (`BC-06`). Keep `pending_verification` + `verified_depth: null`; offer fast check or `suspended` deferral. |
+| "Let me also create `learning/INDEX.md` or read all `nodes/*.md`." | Extra indices cause drift (`BC-03`); bulk-reading closed nodes bloats context (`BC-05`). Use `STATE.md` + `current_node_id` ONLY. |
+| "Raw IDs `[50,90]` and general caveats like 'reusable prefix kept' are concise." | Unlabeled arrays switch axes and general caveats contradict constrained examples (`BC-07`). Attach semantic labels, name axes, and isolate alternate premises under `Switch Premise:`. |
+| "Saying 'it finished and released cache' reads smoother." | Bare pronouns (`BC-08`) and unscoped lifecycle terms (`BC-09`) collide across layers. Repeat exact symbols and contrast `Engine FINISHED != Agent Task != Chat Session`. |
 
 ### Red Flags — STOP Immediately
 
 - Editing `src/` before `STATE.md` + `nodes/Txx-*.md` + `human_gate.status: approved` exist.
-- Writing explanations for 2+ tangential questions in the same reply.
-- Marking `human_verified: true` when `verification.evidence` is empty or cites only an AI summary.
-- Inventing a status outside `planned | active | suspended | blocked | pending_verification | completed | archived | abandoned`.
-- Probing `README.md`/`PROGRESS.md` before reading `.workspace/STATE.md`.
-- Explaining a class (`Why X?`) directly from a requirement without showing what breaks under a naive alternative (`BC-07`).
-- Writing `它`/`这个`/`此时`/`it`/`this` in an explanation sentence where >= 2 code objects or states could be the antecedent (`BC-08`).
+- Marking `human_verified: true` with empty `verification.evidence` or using non-schema statuses.
+- Probing `README.md`/`PROGRESS.md` before reading `.workspace/STATE.md`, or bulk-reading closed nodes.
+- Explaining `Why class X?` without `Naive -> Breakage -> Bridge`, or appending an unbridged next-lesson teaser (`BC-07`).
+- Using unlabeled bare integers (`[50, 90]` vs `[80, 90]`) or leaking a general caveat that contradicts the toy example's own premise (`BC-07`).
+- Writing bare `它`/`这个`/`此时`/`it`/`this` across >= 2 symbols (`BC-08`), or writing unqualified "结束/归还/finished/released" without Layer + Subject + `X != Y` contrast (`BC-09`).
 
 ---
 

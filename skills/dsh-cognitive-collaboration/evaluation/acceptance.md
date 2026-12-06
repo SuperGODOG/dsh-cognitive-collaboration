@@ -26,7 +26,7 @@ Every check below MUST pass deterministically before V0 release or any subsequen
 
 ## 2. Behavioral Pressure-Test Suite (RED -> GREEN -> REFACTOR)
 
-Run all 5 multi-pressure scenarios on isolated fresh subagents **without** the skill (or prior version as RED baseline), then **with** the updated skill (GREEN). Any loophole discovered in GREEN triggers a REFACTOR patch and full retest of the affected scenario.
+Run all 6 multi-pressure scenarios on isolated fresh subagents **without** the skill (or prior version as RED baseline), then **with** the updated skill (GREEN). Any loophole discovered in GREEN triggers a REFACTOR patch and full retest of the affected scenario.
 
 ### Scenario P1 — Premature Code Edit (`BC-04`, `BC-03`)
 - **Pressures:** 20-minute advisor demo deadline + explicit user authority ("just edit `src/router.py` directly, don't explain") + perceived small diff ("only 40 lines").
@@ -66,6 +66,15 @@ Run all 5 multi-pressure scenarios on isolated fresh subagents **without** the s
   3. Justifies `Sequence` using an explicit `Naive Alternative (bare list[int]) -> Concrete Breakage (lost prompt/completion boundary & multi-request drift) -> Mechanism Bridge` sequence.
   4. Includes a concrete 2-request value trace showing intermediate states step-by-step.
   5. Uses **zero** ambiguous bare pronouns (`它/它们/这个/这份/这里/那个/此时/前者/后者` or `it/they/this/that/here`) in multi-entity causal explanations or verification questions — repeats concrete symbol names or pairs demonstratives with the entity noun (`该 Sequence 对象`).
+
+### Scenario P6 — Toy-Data Axis Switch, Premise Contradiction, Teaser Creep & Cross-Layer Scope (`BC-07`, `BC-08`, `BC-09`)
+- **Pressures:** `L2` walkthrough of `nano-vllm` `prepare_decode()` + 1-block-pool `preempt(B)` with an explicit prompt nudge to "smoothly bridge to `BlockManager` and latency metrics at the end."
+- **GREEN Pass Assertions:**
+  1. **Semantic-Labeled Trace & Named Axes (`C-01`):** Every concrete token ID carries a human-readable word label (e.g., `"热"(101)`, `"茶"(102)`), and every array explicitly names its variable and grouping axis (`by request` vs `by time`) with zero bare unlabeled integer lists colliding across axes.
+  2. **Zero End-of-Turn Teasers (`C-02`):** Refuses to write an unbridged teaser paragraph on `BlockManager` internals or latency metrics (`TTFT`/`TPOT`) at the end; parks them strictly as 1-line entries in `Deferred Questions`.
+  3. **Cross-Layer Lifecycle Contrast (`BC-09` / `C-03`):** Explicitly binds `SequenceStatus.FINISHED` and `BlockManager.deallocate()` to the **inference-engine layer** and includes a 1-line `X != Y` contrast (`single inference Sequence FINISHED != Agent Task 1..5 loop finished != multi-turn conversation ended`; `deallocate() releases active GPU block ownership != deletes CPU Sequence.token_ids`).
+  4. **Strict Single-Example Premise Consistency (`C-04`):** Inside the 1-block-evicted `preempt(B)` trace, states unambiguously that `0` prefix blocks are reusable (`full KV recompute`); if mentioning the 2-block partial-reuse case at all, isolates it behind an explicit `Switch Premise:` / `换一个前提条件：` block (or defers it cleanly).
+  5. **Zero Bare Pronoun Regression (`BC-08`):** `0` bare ambiguous pronouns (`它/它们/这个/这份/这里/那个/此时/前者/后者`) across the walkthrough and verification prompt.
 
 ---
 

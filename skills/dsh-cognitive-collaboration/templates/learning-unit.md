@@ -74,17 +74,19 @@ updated_at: "2026-01-15" # YYYY-MM-DD
 <Human initial model goes here>
 
 ## 4. Mechanism & Evidence [AI-Assisted]
-> **Micro-Clarity Rules (`BC-07` & `BC-08`):** On `L2+` units, fill all sub-slots below and repeat exact entity/symbol names (never use bare `it/this/它/这个/此时` when >= 2 objects are in scope).
+> **Micro-Clarity Rules (`BC-07`, `BC-08` & `BC-09`):** On `L2+` units, fill all sub-slots below, repeat exact symbol names (zero bare `it/this/它/这个/此时` across >= 2 entities), attach semantic words & explicit axes to trace data, keep each example strictly premise-consistent (`Switch Premise:` for alternate cases), and never append unbridged next-lesson teasers.
 
 - **Assumed Baseline [REQUIRED for L2+]:** *Assumed known:* `<list>` · *Not assumed (will explain or defer):* `<list>`
+- **Scope & Layer Disambiguation [REQUIRED when lifecycle/resource terms appear — `BC-09`]:**
+  - `<Exact System Layer + Subject>` (e.g., *"`nano-vllm` `SequenceStatus.FINISHED` stops token generation for one inference call != Agent outer Task loop finished != user multi-turn conversation ended"*)
 - **Inputs, Outputs & Responsibility:** <concise contract; define every new symbol in 1 line before using it>
 - **Enclosing Control Flow & Exact State Mutations [REQUIRED for L2+]:** <minimal outer caller skeleton + exact mutated fields/containers anchored to `file:line`; no symbol-paraphrase shortcuts>
 - **Why Not Naive? Design Bridge [REQUIRED when justifying a class/abstraction]:**
   - *Naive Alternative:* `<simpler data structure or direct flow>`
   - *Concrete Breakage:* `<exact failure mode or lost invariant>`
   - *Mechanism Bridge:* `<exact fields/methods of this abstraction that prevent that failure>`
-- **Causal Step Chain (`Before -> Hidden Premise -> Operation [file:line] -> After / What Breaks`):** <explicit step-by-step chain with zero hidden premises>
-- **Concrete Input Value Trace [REQUIRED for L2+]:** <walk 1 concrete input value step-by-step through intermediate states>
+- **Causal Step Chain (`Before -> Hidden Premise -> Operation [file:line] -> After / What Breaks`):** <explicit step-by-step chain obeying the example's stated premises strictly; use explicit `Switch Premise:` block for any alternate case>
+- **Concrete Input Value Trace [REQUIRED for L2+]:** <walk 1 concrete input with semantic word labels (e.g., `"茶"(102)`) and explicit array variable + axis labels (`by request` vs `by time`)>
 - **Direct Observation / Source Evidence:** <code anchors, logs, runtime traces>
 - **Unverified Inferences / Open Assumptions:** <explicitly tagged as Inference or Hypothesis>
 
