@@ -60,7 +60,9 @@ flowchart TD
 - **Cognitive Depth (`L0–L4`):** `L0` Identify · `L1` Use · `L2` Mechanism · `L3` Design & Implement · `L4` Research & Optimize — calibrate depth per node instead of chasing exhaustive understanding everywhere.
 - **Human–AI Responsibility (`H / H+A / A+R / A`):** Explicit ownership boundaries separating human-owned reasoning (`H`), human-designed/AI-implemented (`H+A`), AI-implemented/human-reviewed (`A+R`), and AI-delegated scaffolding (`A`).
 - **Unified `.workspace/` SSOT + Opt-In Extensions:** Starts minimal with only `.workspace/{STATE.md, TRACE.md, nodes/}`. Cross-node extensions (`MAP.md`, `TRANSFER.md`, `PROVENANCE.md`, `labs/`) are created strictly on demand and are forbidden from duplicating task progress.
-- **Schema-First Discipline:** `node.schema.json` (JSON Schema Draft 2020-12) encodes prefix alignment (`Txx` / `Lxx` / `Kxx`), exploration stack/budget bounds, Human Gate approval invariants (`BC-04`), and anti-hallucination verification invariants (`BC-06`) from V0 so V1/V2 tooling requires zero schema redesign.
+- **Prior-Calibrated Entry (`BC-10` — Training Set Before Test Set):** Avoids forcing zero-prior learners into blind guessing or raw code dumps. Probes **Cold Start** (`L1` 2-positive + 1-counter-example worked training set -> 1 faded fill-in -> unlock source & `L2` tests) vs **Warm Start** (human writes 2-sentence initial mental model -> source & `L2` tests).
+- **Domain-Neutral Core + Pluggable Domain Packs (`packs/`):** Keeps `SKILL.md` and `protocols/` general across any subject (math, engineering, frontend, research), while loading domain-specialized clarity packs (e.g., `packs/systems-and-ml.md`) on demand via `.workspace/STATE.md` (`domain_pack`).
+- **Schema-First Discipline:** `node.schema.json` (JSON Schema Draft 2020-12) encodes prefix alignment (`Txx` / `Lxx` / `Kxx`), exploration stack/budget bounds, prior-knowledge warmup tracking, Human Gate approval invariants (`BC-04`), and anti-hallucination verification invariants (`BC-06`) from V0 so V1/V2 tooling requires zero schema redesign.
 
 ---
 
@@ -104,8 +106,10 @@ dsh-cognitive-collaboration/
         ├── SKILL.md                       # Core behavioral constraints & progressive-disclosure router
         ├── protocols/
         │   ├── development.md             # Forward-construction workflow & 7-gate init
-        │   ├── repository-learning.md     # Fork study, layouts A/B/C/D, labs ladder, 3-party provenance
+        │   ├── repository-learning.md     # Fork study, Cold/Warm entry gate, layouts A/B/C/D, labs ladder
         │   └── exploration.md             # Bounded Kxx branching, anti-divergence budget & stack pop
+        ├── packs/
+        │   └── systems-and-ml.md          # Opt-in clarity pack for GPU/CUDA, tensors, schedulers & OS/ML code
         ├── schemas/
         │   └── node.schema.json           # Unified JSON Schema Draft 2020-12 node contract (SSOT)
         ├── templates/
@@ -134,9 +138,10 @@ Every future script or Harness plugin module must correspond to a real, recurrin
 | `BC-04` | AI edits code without human review | 7-gate init, 6-element pre-brief, `human_gate.status: approved`, mandatory `Lxx` debt node on urgent overrides | Pre-edit gate checker | **Human Gate** |
 | `BC-05` | Context bloats across turns | `L1/L2/L3` separation; read `STATE.md` + `current_node_id` ONLY | Context & node-size audit | **Context Isolation** |
 | `BC-06` | AI assumes/fabricates user mastery | Ban completion on passive agreement; require `verification.human_verified: true` + `method` + `evidence` | Schema rejection of unverified closes | **Learning Validator** |
-| `BC-07` | Logical leaps, unlabeled/axis-switching toy data, premise contradictions & teaser creep (`L2+`) | `Assumed Baseline`, outer flow + field mutations, `Why Not Naive?`, semantic-labeled/named-axis trace, strict premise consistency, zero teasers | `L2+` template slot & trace-label checker | **Explanation Critic / Step Expander** |
-| `BC-08` | Ambiguous bare pronouns across code entities | Explicit Referent Rule: repeat concrete symbol names or pair demonstratives with noun (`that Sequence` / `该 Sequence`) | Bare-pronoun density linter | **Entity Pill / Hover Referent UI** |
+| `BC-07` | Logical leaps, missing root constraint, premise contradictions, teaser creep & trace confusion (`L2+`) | Universal core (`Root Constraint First`, `Assumed Baseline`, `Why Not Naive?`, premise consistency, zero teasers) + pluggable `packs/systems-and-ml.md` | `L2+` template slot & trace-label checker | **Explanation Critic / Step Expander** |
+| `BC-08` | Ambiguous bare pronouns across code entities | Explicit Referent Rule: repeat concrete symbol names or pair demonstratives with noun (`that object` / `该对象`) | Bare-pronoun density linter | **Entity Pill / Hover Referent UI** |
 | `BC-09` | Cross-layer scope conflation on overloaded lifecycle terms | Layer-Scoped Terms: bind `finished/released/task/request/session` to **Layer + Subject** + 1-line `X != Y` contrast | Unqualified lifecycle-term linter | **Layer-Scoped Concept Graph / Glossary Overlay** |
+| `BC-10` | Cold-start testing / raw code dumps without intuition warmup | Prior-Knowledge Gate: Cold Start -> `L1` Training Set (2 positive + 1 counter-example, zero code dump) -> 1 Faded Fill-in -> unlock source & `L2` tests | Warmup gate check (`prior_knowledge: cold` -> `warmup_completed`) | **Adaptive Scaffolding / Learner Prior Scheduler** |
 
 ### Evolutionary Stages
 - **V0 · Skill *(Current)*:** Portable behavioral protocol, structured Markdown/YAML state backed by JSON Schema Draft 2020-12, human gates, and empirical badcase evaluation.
@@ -151,7 +156,7 @@ Every future script or Harness plugin module must correspond to a real, recurrin
 Before publishing V0, the skill underwent deterministic schema checks and isolated RED → GREEN subagent pressure testing (detailed in [`evaluation/failure-cases.md`](skills/dsh-cognitive-collaboration/evaluation/failure-cases.md) and [`evaluation/acceptance.md`](skills/dsh-cognitive-collaboration/evaluation/acceptance.md)):
 
 - **Static & JSON Schema Draft 2020-12 Checks:** `27/27 PASS` (meta-schema validity, verbatim validation of all 3 template frontmatters `L01`/`T01`/`K01`, `8/8` negative invariant rejections covering `BC-02`/`BC-04`/`BC-06`, discovery frontmatter budget, and relative link integrity).
-- **Multi-Pressure Subagent Suite (`P1`–`P6`):** `6/6 PASS` (`P1`–`P4` in `v0.1`; `P5` added in `v0.2` and `P6` added in `v0.3` from real `nano-vllm` field badcases `BC-07`–`BC-09`).
+- **Multi-Pressure Subagent Suite (`P1`–`P7`):** `7/7 PASS` (`P1`–`P4` in `v0.1`; `P5` in `v0.2`; `P6` in `v0.3`; `P7` Cold-Start Warmup + `P6` Domain-Pack regression verified in `v0.4`).
 - **Independent Audits:** Raw transcript audit on `P4-GREEN` confirmed `.workspace/STATE.md` was read first with **0 of 4 closed nodes** touched (`BC-05`), and `7/7` YAML frontmatters emitted across all 4 GREEN subagents passed `node.schema.json` with `additionalProperties: false`.
 
 ---

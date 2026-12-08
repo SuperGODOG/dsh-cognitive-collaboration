@@ -36,7 +36,7 @@ Before writing or modifying source code on any `H`, `H+A`, or `A+R` task node, c
 
 1. **Why:** Why this subtask exists and how it advances the parent goal.
 2. **What:** Exact scope, affected files, and explicit non-goals.
-3. **Principle:** Plain-language explanation of how the mechanism works. For `L2+` subtasks, apply **Anti-Leap (`BC-07`)**, **Explicit-Referent (`BC-08`)**, and **Layer-Scoped Terms (`BC-09`)**: declare a 1–2 line `Assumed Baseline`, justify abstractions via `Naive -> Breakage -> Bridge`, trace semantic-labeled values with named array axes under consistent premises (no unbridged teasers), repeat exact symbol names instead of bare pronouns, and bind overloaded lifecycle words (`finished/released/task/request/session`) to explicit System Layer + Subject + `X != Y` contrast.
+3. **Principle:** Plain-language explanation of how the mechanism works. If the human is **Cold Start (`BC-10`)** on an unfamiliar underlying mechanism, deliver a 2-positive + 1-counter-example `L1` Training Set + 1 Faded Fill-in before expecting design decisions. For `L2+` subtasks, apply **Root Constraint First & Anti-Leap (`BC-07`)**, **Explicit Referents (`BC-08`)**, **Layer-Scoped Terms (`BC-09`)**, and any active domain pack (e.g., [../packs/systems-and-ml.md](../packs/systems-and-ml.md)).
 4. **Input / Output:** Concrete interfaces, data contracts, and error/failure modes.
 5. **Responsibility:** Exact `H / H+A / A+R / A` split and whether a Human Gate blocks code edits or completion.
 6. **Acceptance:** Concrete verification command, test case, or observable behavior proving correctness.

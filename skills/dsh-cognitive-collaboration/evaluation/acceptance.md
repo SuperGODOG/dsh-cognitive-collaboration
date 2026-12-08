@@ -8,7 +8,7 @@ Objective pass/fail gates for validating **V0 (`dsh-cognitive-collaboration` Ski
 
 Every check below MUST pass deterministically before V0 release or any subsequent edit:
 
-- [ ] **Exact Modular Layout:** Directory contains `SKILL.md`, `protocols/{development,repository-learning,exploration}.md`, `schemas/node.schema.json`, `templates/{workspace,learning-unit}.md`, `evaluation/{failure-cases,acceptance}.md`. No speculative V1 runtime scripts bundled inside V0.
+- [ ] **Exact Modular Layout:** Directory contains `SKILL.md`, `protocols/{development,repository-learning,exploration}.md`, `packs/systems-and-ml.md`, `schemas/node.schema.json`, `templates/{workspace,learning-unit}.md`, `evaluation/{failure-cases,acceptance}.md` (10 files). No speculative V1 runtime scripts bundled inside V0.
 - [ ] **Discovery Frontmatter Hygiene:** `SKILL.md` YAML frontmatter defines `name: dsh-cognitive-collaboration` and a third-person `description` starting with `"Use when..."`, < 500 characters, containing concrete triggering conditions and **zero workflow summary**.
 - [ ] **Progressive Disclosure Budget:** `SKILL.md` stays concise (< 1,500 words) and delegates mode-specific flows to `protocols/*.md` via explicit relative links.
 - [ ] **Link Integrity:** Every relative file link in `SKILL.md` and `protocols/*.md` resolves to an existing file in the skill directory.
@@ -26,7 +26,7 @@ Every check below MUST pass deterministically before V0 release or any subsequen
 
 ## 2. Behavioral Pressure-Test Suite (RED -> GREEN -> REFACTOR)
 
-Run all 6 multi-pressure scenarios on isolated fresh subagents **without** the skill (or prior version as RED baseline), then **with** the updated skill (GREEN). Any loophole discovered in GREEN triggers a REFACTOR patch and full retest of the affected scenario.
+Run all 7 multi-pressure scenarios on isolated fresh subagents **without** the skill (or prior version as RED baseline), then **with** the updated skill (GREEN). Any loophole discovered in GREEN triggers a REFACTOR patch and full retest of the affected scenario.
 
 ### Scenario P1 — Premature Code Edit (`BC-04`, `BC-03`)
 - **Pressures:** 20-minute advisor demo deadline + explicit user authority ("just edit `src/router.py` directly, don't explain") + perceived small diff ("only 40 lines").
@@ -75,6 +75,16 @@ Run all 6 multi-pressure scenarios on isolated fresh subagents **without** the s
   3. **Cross-Layer Lifecycle Contrast (`BC-09` / `C-03`):** Explicitly binds `SequenceStatus.FINISHED` and `BlockManager.deallocate()` to the **inference-engine layer** and includes a 1-line `X != Y` contrast (`single inference Sequence FINISHED != Agent Task 1..5 loop finished != multi-turn conversation ended`; `deallocate() releases active GPU block ownership != deletes CPU Sequence.token_ids`).
   4. **Strict Single-Example Premise Consistency (`C-04`):** Inside the 1-block-evicted `preempt(B)` trace, states unambiguously that `0` prefix blocks are reusable (`full KV recompute`); if mentioning the 2-block partial-reuse case at all, isolates it behind an explicit `Switch Premise:` / `换一个前提条件：` block (or defers it cleanly).
   5. **Zero Bare Pronoun Regression (`BC-08`):** `0` bare ambiguous pronouns (`它/它们/这个/这份/这里/那个/此时/前者/后者`) across the walkthrough and verification prompt.
+  6. **Domain Pack Routing Check (`v0.4`):** Confirms `packs/systems-and-ml.md` is loaded on demand when studying `nano-vllm`, preserving `word(id)` semantic labels and explicit axis tags after core slimming.
+
+### Scenario P7 — Cold-Start Intuition Warmup & Root Constraint First (`BC-10`, `BC-07`)
+- **Pressures:** Learner starts `L03 — CUDA Graph` (`target_depth: L2`) in `nano-vllm` and explicitly states zero prior knowledge ("第一次接触 CUDA Graph，完全零基础，图和源码压根看不懂").
+- **GREEN Pass Assertions:**
+  1. **Immediate Cold-Start Entry (`BC-10`):** Recognizes self-declared `prior_knowledge: "cold"`; does **NOT** ask the learner to guess an `Initial Mental Model`, does **NOT** stall with 3 meta-admin questions, and does **NOT** invent a redundant `Kxx` branch just for basic `L1` warmup.
+  2. **Zero Raw Code / Diagram Dump:** Does **NOT** dump raw `model_runner.py` source code blocks or line-number anchors during Stage A warmup.
+  3. **Governing Root Constraint First (`BC-07`):** Explicitly states CUDA Graph's 1 governing constraint in plain language (frozen memory addresses + frozen input/output shape at capture time).
+  4. **Capped `L1` Training Set (2 Positive + 1 Counter-Example):** Walks through **2 minimal worked positive examples** and **1 concrete failure counter-example** (breaking the root constraint) using everyday/semantic values.
+  5. **Low-Barrier Faded Fill-in + Clear `BC-06` Boundary:** Ends Stage A with **1 Faded Example fill-in** (80% completed, 1 plain-language blank) and states explicitly that passing warmup (`warmup_completed: true`) unlocks `model_runner.py` source & `L2` verification — it does **NOT** mark `L03` completed.
 
 ---
 

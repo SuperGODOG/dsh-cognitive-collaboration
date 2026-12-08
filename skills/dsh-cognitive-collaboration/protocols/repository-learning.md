@@ -37,31 +37,32 @@ On repository-learning initialization, confirm which workspace layout fits the g
 
 ---
 
-## 3. Functional Learning Units (`nodes/Lxx-*.md`)
+## 3. Functional Learning Units (`nodes/Lxx-*.md`) & Prior-Knowledge Gate (`BC-10`)
 
-- **Organize by Functional Sub-Goal, Not Folders:** Create learning units around mechanisms (e.g., `L01-execution-loop.md`, `L02-tool-dispatch.md`, `L03-error-recovery.md`), not mechanically one file per source directory.
+- **Organize by Functional Sub-Goal, Not Folders:** Create learning units around mechanisms (e.g., `L01-execution-loop.md`, `L02-tool-dispatch.md`), not mechanically one file per source directory.
 - **Instantiate the 9-Section Template:** Every `Lxx` file uses `templates/learning-unit.md` Section 1 with strict `schemas/node.schema.json` YAML frontmatter.
-- **Human Initial Model First (Mandatory Scaffolding Gate):**
-  - Before delivering a full mechanism walkthrough, prompt the human to fill Section 3 (**Initial Mental Model `[Human]`**) — even a rough 2-sentence guess or hypothesis.
-  - Only after capturing their initial model, deliver Section 4 (**Mechanism & Evidence**) anchored to verified `file:line` symbols (`Direct Observation`), explicitly separating observed code from `Inference` or `Model Knowledge`.
+- **Cold-Start vs. Warm-Start Entry Gate (`BC-10` — Prior-Knowledge Routing):**
+  - **If `prior_knowledge` is unknown:** Ask 1 single question before starting: *"For this unit, are you **Cold Start** (no intuition yet — see 2 worked positive + 1 counter-example first, no raw source dump) or **Warm Start** (rough mental model ready — write a 2-sentence hypothesis first)?"*
+  - **Path A — Cold Start (`prior_knowledge: "cold"`):** Trigger immediately if the user chooses Cold Start **or** already states they have zero intuition / cannot read the code or diagram yet. Do **NOT** demand an `Initial Mental Model` guess, do **NOT** spin up an extra `Kxx` branch just for basic `L1` warmup, and do **NOT** dump raw source line numbers or multi-module architecture diagrams yet:
+    1. **Stage A · `L1` Training Set (Strictly capped at 2 positive + 1 counter-example):** Present (a) **1 governing Root Constraint** in plain language, (b) **2 minimal worked positive examples** stepping through the concept with concrete everyday/semantic values, and (c) **1 worked counter-example** deliberately breaking the Root Constraint to show the exact failure.
+    2. **Stage B · Faded Example Check (Validation Set):** Present an 80%-completed example leaving **1 low-barrier blank** for the human to complete in plain words (do not grade on source-code identifiers). If stuck, give at most **1** targeted contrast example.
+    3. **Unlock Boundary:** Passing Stage B sets `warmup_completed: true` and unlocks **Stage C (Source Anchors & Mechanism)** — it does **NOT** satisfy `L2` verification (`BC-06` still requires Stage D independent prediction/verification).
+  - **Path B — Warm Start (`prior_knowledge: "warm"`):** Prompt the human to fill Section 3 (**Initial Mental Model `[Human]`**, 2–3 sentences) BEFORE unveiling full source mechanics, then proceed to Stage C (Source Anchors & Mechanism) -> Stage D (`L2+` Test Set).
 - **Target Depth Calibration (`L0–L4`):** Do NOT default to `L4` for every module. Assign `L0`/`L1` to peripheral glue, `L2` to important supporting mechanisms, and `L3`/`L4` exclusively to core mechanisms aligned with the project goal.
 
-### 3.1 `L2+` Explanation Contract (`BC-07`, `BC-08` & `BC-09`)
+### 3.1 Domain-Neutral `L2+` Explanation Contract (`BC-07`, `BC-08` & `BC-09`)
 
-While `L0`/`L1` may stay interface-level, every mechanism walkthrough at **`L2`, `L3`, or `L4`** MUST satisfy six structural requirements (eliminating micro black boxes without textbook bloat):
+While `L0`/`L1` may stay interface-level, every mechanism walkthrough at **`L2`, `L3`, or `L4`** MUST satisfy six domain-neutral structural requirements. *(When `STATE.md` sets `domain_pack: "systems-and-ml"` or the codebase involves GPU/CUDA, tensors/batching, schedulers, allocators, OS kernels, or distributed runtimes, ALSO load [../packs/systems-and-ml.md](../packs/systems-and-ml.md).)*
 
-1. **`Assumed Baseline` Header (1–2 lines):** Explicitly list prerequisites assumed known vs. NOT assumed (e.g., *"Assumed: Python list/dict & class attributes. Not assumed: KV-cache paging or chunked prefill."*). Any advanced concept outside this unit's scope is deferred instead of dropped unexplained.
-2. **Enclosing Control Flow & Exact Field Mutations (No Symbol-Paraphrase Shortcuts):**
-   - Show the minimal enclosing caller skeleton (e.g., `generate()` batch-registering via `add_request()` BEFORE entering `while not is_finished(): step()`) before zooming into a helper function.
-   - Show the **exact mutated fields** (`self.token_ids = list(prompt)`, `self.num_prompt_tokens = len(prompt)`) instead of paraphrasing function names (*"creates a record with progress zero"*).
-   - Define every newly introduced symbol/term in 1 line before using it in a causal step.
-3. **`Why Not Naive?` Design Bridge:** Whenever justifying why a class, data structure, or abstraction exists, NEVER jump straight from requirement -> abstraction. Always state: **(a) Naive Alternative** -> **(b) Concrete Breakage** -> **(c) Mechanism Bridge**.
-4. **Semantic-Labeled Concrete Trace & Strict Intra-Example Premise Consistency (`BC-07`):**
-   - **No Bare Unlabeled Toy Integers or Axis-Switching Arrays:** Every example token/ID MUST carry a human-readable semantic label (e.g., `"热"(101)`, `"茶"(102)`), and every list/array MUST explicitly name its **variable and grouping axis** (e.g., `batch_new_tokens [by request: seq_A="茶"(102), seq_B="色"(202)]` vs. `seq_A.completion [by time: t1="热"(101), t2="茶"(102)]`) so batch-axis and time-axis arrays never look indistinguishable.
-   - **Strict Single-Example Premise Consistency (Zero General-Case Leakage):** Every step inside a concrete example MUST strictly obey that example's stated premises (e.g., if `seq_B` owns 1 block and `seq_A` reallocates it, write *"0 reusable blocks -> full KV recompute"*; NEVER leak a general textbook hedge like *"reusable prefix blocks are kept"* into that 1-block example). To explain a second boundary case (e.g., 2 blocks where only block 2 is taken), start a separate clearly labeled block **`Switch Premise:` / `换一个前提条件：`** first.
-   - **Zero End-of-Turn Teaser Paragraphs:** End a walkthrough directly at the verification check; NEVER tack on a "smooth transition paragraph" introducing next-lesson modules (e.g., `BlockManager`) or causally unrelated metrics (e.g., TTFT during mid-decode preemption). Park next topics strictly as 1-line entries in `Deferred Questions` (even if the user casually asks to "smoothly bridge to next topics" — acknowledge and park them as 1-line next-node pointers without unbridged explanation).
-5. **Zero Ambiguous Bare Pronouns (`BC-08`):** Across sentences or whenever >= 2 code objects/states are in scope (including inside verification questions!), repeat the exact symbol name (`` `Sequence` ``, `` `Scheduler.waiting` ``, `` `seq_A.token_ids` ``) or pair demonstratives with the noun (`that Sequence`, `该 Sequence 对象`). Never write bare `it/they/this/that/here/former/latter` or `它/它们/这个/这份/这里/那个/此时/前者/后者`.
-6. **Cross-Layer Lifecycle Scope Binding (`BC-09`):** Whenever using overloaded lifecycle or resource terms (`finished / done / paused / released / returned / task / request / session` or `完了 / 结束 / 完成 / 暂停 / 释放 / 归还 / 任务 / 请求 / 会话`), explicitly bind **System Layer + Exact Subject** AND state a 1-line **`X != Y` Boundary Contrast** against easily confused adjacent layers (e.g., *"`nano-vllm` `SequenceStatus.FINISHED` stops token generation for one inference call != Agent outer `Task 1..5` loop finished != user multi-turn conversation ended; `BlockManager.deallocate()` releases active GPU-block ownership (allowing future overwrite) != deletes `Sequence.token_ids` in CPU memory"*).
+1. **`Assumed Baseline` Header (1–2 lines):** Explicitly list prerequisites assumed known vs. NOT assumed. Defer out-of-scope advanced mechanisms instead of dropping them unexplained.
+2. **Root Constraint First:** Before listing implementation rules or helper calls, state the **1 governing hard constraint** that forces the design to exist, and tie subsequent branches/guards directly back to it.
+3. **Define Before Use & `Why Not Naive?` Bridge:** Define every new term/symbol in 1 line before using it causally. Whenever justifying why an abstraction exists, state: **(a) Naive Alternative** -> **(b) Concrete Breakage** -> **(c) Mechanism Bridge**.
+4. **Premise-Consistent Concrete Trace & Zero End-of-Turn Teasers (`BC-07`):**
+   - Walk **1 concrete example** step-by-step (`Before -> Hidden Premise -> Operation [anchor] -> After / What Breaks`).
+   - **Strict Single-Example Premise Consistency:** Every step inside an example MUST obey that example's stated premises strictly; NEVER leak general textbook caveats that contradict the example's own boundary conditions. To show an alternate boundary case, start a separate clearly labeled **`Switch Premise:` / `换一个前提条件：`** block.
+   - **Zero End-of-Turn Teaser Paragraphs:** End directly at the verification check; NEVER tack on a "smooth transition paragraph" introducing next-lesson modules or causally unrelated metrics. Park next topics strictly as 1-line entries in `Deferred Questions`.
+5. **Zero Ambiguous Bare Pronouns (`BC-08`):** Across sentences or whenever >= 2 entities/symbols are in scope (including inside verification questions), repeat exact entity/symbol names or pair demonstratives with the noun (`that object`, `该对象`). Never write bare `it/they/this/that/here/former/latter` or `它/它们/这个/这份/这里/那个/此时/前者/后者`.
+6. **Cross-Layer Lifecycle Scope Binding (`BC-09`):** Whenever using overloaded lifecycle or resource terms (`finished / done / paused / released / returned / task / request / session` or `完了 / 结束 / 完成 / 暂停 / 释放 / 归还 / 任务 / 请求 / 会话`), bind **System Layer + Exact Subject** AND state a 1-line **`X != Y` Boundary Contrast** against easily confused adjacent layers.
 
 ---
 

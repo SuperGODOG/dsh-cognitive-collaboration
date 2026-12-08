@@ -21,6 +21,8 @@ children_ids: []
 depends_on: []
 target_depth: "L3"
 verified_depth: null
+prior_knowledge: "warm" # cold | warm | unknown
+warmup_completed: false
 responsibility: "H+A"
 human_gate:
   required: true
@@ -68,25 +70,28 @@ updated_at: "2026-01-15" # YYYY-MM-DD
 - **Relevant Files & Symbols:** `<list>`
 - **Related Docs:** `<links>`
 
-## 3. Initial Mental Model [Human — REQUIRED Before AI Mechanism Walkthrough]
-> **Protocol Gate:** The human writes their initial hypothesis BEFORE AI unveils full source mechanics. Incomplete or wrong guesses are expected and valuable.
+## 3. Starting Gate: Cold-Start Training Set vs. Warm-Start Initial Model [REQUIRED — `BC-10`]
+> **Protocol Gate:** Choose exactly one entry path based on `frontmatter.prior_knowledge`:
+> - **Cold Start (`prior_knowledge: cold` — zero prior intuition):** Complete Stage A (1 governing Root Constraint + 2 worked positive examples + 1 failure counter-example, **no raw code/diagram dump**) -> Stage B (1 low-barrier Faded Fill-in check). Set `warmup_completed: true` when intuition converges, then unlock Section 4. *(Warmup != `L2` verification!)*
+> - **Warm Start (`prior_knowledge: warm` — rough mental model exists):** Human writes their 2–3 sentence initial hypothesis BEFORE AI unveils full source mechanics. Incomplete or wrong guesses are expected and valuable.
 
-<Human initial model goes here>
+<Warm-Start human initial model OR Cold-Start Stage A (2+1 examples) + Stage B faded check record>
 
 ## 4. Mechanism & Evidence [AI-Assisted]
-> **Micro-Clarity Rules (`BC-07`, `BC-08` & `BC-09`):** On `L2+` units, fill all sub-slots below, repeat exact symbol names (zero bare `it/this/它/这个/此时` across >= 2 entities), attach semantic words & explicit axes to trace data, keep each example strictly premise-consistent (`Switch Premise:` for alternate cases), and never append unbridged next-lesson teasers.
+> **Micro-Clarity Rules (`BC-07`, `BC-08` & `BC-09`):** On `L2+` units, fill all sub-slots below (plus active domain pack rules such as `packs/systems-and-ml.md` when applicable), repeat exact entity/symbol names (zero bare `it/this/它/这个/此时` across >= 2 entities), obey single-example premises strictly (`Switch Premise:` for alternate cases), and never append unbridged next-lesson teasers.
 
 - **Assumed Baseline [REQUIRED for L2+]:** *Assumed known:* `<list>` · *Not assumed (will explain or defer):* `<list>`
+- **Governing Root Constraint [REQUIRED for L2+]:** `<1 physical/logical hard constraint forcing this design; tie subsequent branches back to it>`
 - **Scope & Layer Disambiguation [REQUIRED when lifecycle/resource terms appear — `BC-09`]:**
-  - `<Exact System Layer + Subject>` (e.g., *"`nano-vllm` `SequenceStatus.FINISHED` stops token generation for one inference call != Agent outer Task loop finished != user multi-turn conversation ended"*)
+  - `<Exact System Layer + Subject>` + `<1-line X != Y contrast against adjacent layers>`
 - **Inputs, Outputs & Responsibility:** <concise contract; define every new symbol in 1 line before using it>
-- **Enclosing Control Flow & Exact State Mutations [REQUIRED for L2+]:** <minimal outer caller skeleton + exact mutated fields/containers anchored to `file:line`; no symbol-paraphrase shortcuts>
-- **Why Not Naive? Design Bridge [REQUIRED when justifying a class/abstraction]:**
+- **Enclosing Control Flow & Exact State Mutations [REQUIRED for L2+]:** <minimal outer caller skeleton + exact mutated state anchored to `file:line`; no symbol-paraphrase shortcuts>
+- **Why Not Naive? Design Bridge [REQUIRED when justifying an abstraction]:**
   - *Naive Alternative:* `<simpler data structure or direct flow>`
   - *Concrete Breakage:* `<exact failure mode or lost invariant>`
   - *Mechanism Bridge:* `<exact fields/methods of this abstraction that prevent that failure>`
-- **Causal Step Chain (`Before -> Hidden Premise -> Operation [file:line] -> After / What Breaks`):** <explicit step-by-step chain obeying the example's stated premises strictly; use explicit `Switch Premise:` block for any alternate case>
-- **Concrete Input Value Trace [REQUIRED for L2+]:** <walk 1 concrete input with semantic word labels (e.g., `"茶"(102)`) and explicit array variable + axis labels (`by request` vs `by time`)>
+- **Causal Step Chain (`Before -> Hidden Premise -> Operation [anchor] -> After / What Breaks`):** <explicit step-by-step chain obeying the example's stated premises strictly; use explicit `Switch Premise:` block for any alternate case>
+- **Concrete Input Value Trace [REQUIRED for L2+]:** <walk 1 concrete input step-by-step; apply `packs/systems-and-ml.md` semantic word labels & explicit array axes when studying systems/ML runtimes>
 - **Direct Observation / Source Evidence:** <code anchors, logs, runtime traces>
 - **Unverified Inferences / Open Assumptions:** <explicitly tagged as Inference or Hypothesis>
 

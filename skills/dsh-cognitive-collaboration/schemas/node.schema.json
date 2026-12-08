@@ -102,6 +102,15 @@
       "enum": [null, "L0", "L1", "L2", "L3", "L4"],
       "description": "Actual cognitive depth backed by observable verification evidence; null until verified."
     },
+    "prior_knowledge": {
+      "type": "string",
+      "enum": ["cold", "warm", "unknown"],
+      "description": "Learner starting baseline for this node: cold (run L1 worked-example warmup first, BC-10), warm (capture human initial mental model directly), or unknown."
+    },
+    "warmup_completed": {
+      "type": "boolean",
+      "description": "True once a cold-start node completes its 2+1 worked-example training set and faded fill-in check (unlocks source/L2 test set, does NOT satisfy BC-06 completion)."
+    },
     "responsibility": {
       "type": "string",
       "enum": ["H", "H+A", "A+R", "A"],

@@ -14,6 +14,7 @@ project: "<project-slug>"
 goal: "<single-sentence measurable project or learning objective>"
 mode: "development" # development | repository-learning
 layout: "overlay"   # overlay | external-workspace | progressive-reconstruction | knowledge-graph
+domain_pack: null   # optional clarity pack, e.g. "systems-and-ml" | null
 upstream:
   url: null
   repo_path: null
